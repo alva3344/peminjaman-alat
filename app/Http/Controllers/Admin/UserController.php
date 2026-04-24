@@ -37,7 +37,7 @@ class UserController extends Controller
                 });
             })
             ->when($role, fn ($q) => $q->where('role', $role))
-            ->orderByRaw(" CASE WHEN role = 'petugas' THEN 1 WHEN role = 'admin' THEN 2 WHEN role = 'peminjam' THEN 3 END ")
+            ->orderByRaw(" CASE WHEN role = 'admin' THEN 1 WHEN role = 'peminjam' THEN 2 END ")
             ->orderBy($sortBy, $direction)
             ->paginate($perPage)
             ->withQueryString()
@@ -82,14 +82,14 @@ class UserController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
         
-        $validated['role'] = 'petugas';
+        $validated['role'] = 'peminjam';
         
         $user = User::create($validated);
 
         logAktivitas(
             'Menambahkan',
             'Manajemen Pengguna',
-            "Menambahkan user '{$user->nama}' (ID-{$user->id}) sebagai petugas"
+            "Menambahkan user '{$user->nama}' (ID-{$user->id}) sebagai user/peminjam"
         );
 
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan');
@@ -120,10 +120,10 @@ class UserController extends Controller
         }
 
         $validated = $request->validate([
-            'role' => ['required', Rule::in(['petugas', 'peminjam'])]
+            'role' => ['required', Rule::in(['peminjam'])]
         ]);
 
-        if (!in_array($user->role, ['petugas', 'peminjam'])) {
+        if ($user->role !== 'peminjam') {
             return back()->with('error', 'Role tidak valid.');
         }
 

@@ -111,6 +111,7 @@ class DendaController extends Controller
             }
 
             $peminjaman->load(['user','pengembalian.items.buku']);
+            \Illuminate\Support\Facades\Log::info("Mencoba mengirim email ke: " . $peminjaman->user->email);
 
             Mail::to($peminjaman->user->email)
                 ->send(new BuktiPelunasanMail($peminjaman));

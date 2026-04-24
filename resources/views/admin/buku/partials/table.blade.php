@@ -1,14 +1,3 @@
-@if(session('error'))
-<div class="alert alert-danger mb-3">
-    {{ session('error') }}
-</div>
-@endif
-
-@if(session('success'))
-<div class="alert alert-success mb-3">
-    {{ session('success') }}
-</div>
-@endif
 
 <div class="table-responsive">
     <table class="table table-modern align-middle mb-0">

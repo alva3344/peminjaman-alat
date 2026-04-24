@@ -8,11 +8,16 @@
 
         <!-- LEFT -->
         <div class="auth-left d-none d-md-flex">
-            <div class="auth-overlay">
-                <h5 class="brand-title">Sistem Peminjaman</h5>
-                <p class="brand-subtitle">
-                    Buat akun untuk mulai menggunakan sistem perpustakaan digital sekolah.
-                </p>
+            <div>
+                <div class="mb-4">
+                    <i class="bi bi-person-plus-fill" style="font-size: 3.5rem; color: rgba(255,255,255,0.9);"></i>
+                </div>
+                <div class="auth-overlay">
+                    <h1 class="brand-title">Gabung Sekarang</h1>
+                    <p class="brand-subtitle">
+                        Mulai petualangan membacamu hari ini. Daftar akun gratis dan nikmati fasilitas perpustakaan modern.
+                    </p>
+                </div>
             </div>
         </div>
 

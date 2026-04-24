@@ -175,6 +175,8 @@ class PeminjamanController extends Controller
             }
 
         DB::transaction(function () use ($request, $buku) {
+            // Lock row buku untuk mencegah race condition
+            $buku = Buku::where('id', $buku->id)->lockForUpdate()->first();
 
             $peminjaman = Peminjaman::create([
                 'id_user'       => Auth::id(),
@@ -190,6 +192,9 @@ class PeminjamanController extends Controller
                 'id_buku'       => $request->id_buku,
                 'qty'           => $request->qty,
             ]);
+
+            // Stok langsung dikurangi saat meminjam (pending) agar "terpesan"
+            $buku->decrement('stok', $request->qty);
 
             logAktivitas(
                 'Menambahkan',
@@ -229,15 +234,22 @@ class PeminjamanController extends Controller
             return back()->with('error', 'Peminjaman tidak dapat dibatalkan.');
         }
 
-        $peminjaman->update([
-            'status' => 'dibatalkan',
-        ]);
+        DB::transaction(function () use ($peminjaman) {
+            $peminjaman->update([
+                'status' => 'dibatalkan',
+            ]);
 
-        logAktivitas(
-            'Mengubah',
-            'Peminjaman',
-            "Membatalkan pengajuan peminjaman (Kode {$peminjaman->kode_peminjaman})"
-        );
+            // Kembalikan stok
+            foreach ($peminjaman->items as $item) {
+                Buku::where('id', $item->id_buku)->increment('stok', $item->qty);
+            }
+
+            logAktivitas(
+                'Mengubah',
+                'Peminjaman',
+                "Membatalkan pengajuan peminjaman (Kode {$peminjaman->kode_peminjaman})"
+            );
+        });
 
         return back()->with('success', 'Pengajuan peminjaman berhasil dibatalkan.');
     }

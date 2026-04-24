@@ -115,12 +115,6 @@ class PeminjamanController extends Controller
                 }
             }
 
-            foreach ($items as $item) {
-                Buku::where('id', $item->id_buku)
-                    ->where('stok', '>=', $item->qty)
-                    ->decrement('stok', $item->qty);
-            }
-
             $peminjaman->update([
                 'status'        => 'disetujui',
                 'approved_by'   => Auth::id(),
@@ -148,19 +142,26 @@ class PeminjamanController extends Controller
             return back()->with('error', 'Peminjaman sudah kadaluarsa.');
         }
 
-        $peminjaman->update([
-            'status'        => 'ditolak',
-            'rejected_by'   => Auth::id(),
-            'rejected_at'   => now(),
-        ]);
+        DB::transaction(function () use ($peminjaman) {
+            $peminjaman->update([
+                'status'        => 'ditolak',
+                'rejected_by'   => Auth::id(),
+                'rejected_at'   => now(),
+            ]);
 
-        logAktivitas(
-            'Mengubah',
-            'Peminjaman',
-            "Menolak pengajuan peminjaman buku (Kode {$peminjaman->kode_peminjaman})"
-        );
+            // Kembalikan stok
+            foreach ($peminjaman->items as $item) {
+                Buku::where('id', $item->id_buku)->increment('stok', $item->qty);
+            }
+
+            logAktivitas(
+                'Mengubah',
+                'Peminjaman',
+                "Menolak pengajuan peminjaman buku (Kode {$peminjaman->kode_peminjaman})"
+            );
+        });
 
         return redirect()->route('admin.peminjaman.index')
-            ->with('success','Pengajuan berhasil ditolak.');
+            ->with('success', 'Pengajuan berhasil ditolak.');
     }
 }

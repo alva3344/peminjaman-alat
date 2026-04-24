@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<h4 class="mb-3">Tambah Petugas</h4>
+<h4 class="mb-3">Tambah User</h4>
 <p class="text-muted mb-4">Isi data pengguna dengan lengkap</p>
 
 <form method="POST" action="{{ route('users.store') }}">

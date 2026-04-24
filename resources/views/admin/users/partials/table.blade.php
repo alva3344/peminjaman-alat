@@ -25,13 +25,12 @@
                     @php
                     $colors = [
                     'admin' => 'primary',
-                    'petugas' => 'success',
                     'peminjam' => 'warning'
                     ];
                     @endphp
 
                     <span class="badge bg-{{ $colors[$user->role] }} bg-opacity-10 text-{{ $colors[$user->role] }}">
-                        {{ ucfirst($user->role) }}
+                        {{ $user->role === 'peminjam' ? 'User' : ucfirst($user->role) }}
                     </span>
                 </td>
 
@@ -53,7 +52,7 @@
 
                             <button type="button" class="btn btn-sm btn-light border btn-delete"
                                 data-id="{{ $user->id }}"
-                                {{ in_array($user->role, ['admin','peminjam']) ? 'disabled' : '' }}>
+                                {{ $user->role === 'admin' ? 'disabled' : '' }}>
                                 <i class="bi bi-trash text-danger"></i>
                             </button>
                         </form>

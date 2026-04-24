@@ -20,18 +20,20 @@
             <tr>
                 <td class="text-muted">{{ $no++ }}</td>
 
-                <td class="fw-semibold">{{ $item->buku->judul }}</td>
+                <td class="fw-bold text-dark">{{ $item->buku->judul }}</td>
 
-                <td class="text-muted">
-                    {{ $item->buku->kategoris->nama_kategori }}
+                <td>
+                    <span class="badge bg-light text-secondary border-0 fw-medium">
+                        {{ $item->buku->kategoris->nama_kategori }}
+                    </span>
                 </td>
 
                 <td>
-                    {{ \Carbon\Carbon::parse($item->peminjaman->tgl_pinjam)->format('d M Y') }}
+                    <div class="small fw-semibold text-dark">{{ \Carbon\Carbon::parse($item->peminjaman->tgl_pinjam)->format('d M Y') }}</div>
                 </td>
 
                 <td>
-                    {{ \Carbon\Carbon::parse($item->peminjaman->tgl_kembali)->format('d M Y') }}
+                    <div class="small fw-semibold text-dark">{{ \Carbon\Carbon::parse($item->peminjaman->tgl_kembali)->format('d M Y') }}</div>
                 </td>
 
                 <td>
@@ -47,15 +49,15 @@
                     @endphp
 
                     <span
-                        class="badge bg-{{ $colors[$item->peminjaman->status] ?? 'secondary' }} bg-opacity-10 text-{{ $colors[$item->peminjaman->status] ?? 'secondary' }}">
-                        {{ ucfirst($item->peminjaman->status) }}
+                        class="badge bg-{{ $colors[$item->peminjaman->status] ?? 'secondary' }} bg-opacity-10 text-{{ $colors[$item->peminjaman->status] ?? 'secondary' }} rounded-pill px-3 py-2 fw-bold" style="font-size: 0.75rem;">
+                        <i class="bi bi-dot"></i> {{ ucfirst($item->peminjaman->status) }}
                     </span>
                 </td>
 
                 <td class="text-center">
                     <a href="{{ route('peminjam.peminjaman.show', $item->peminjaman->id) }}"
-                        class="btn btn-sm btn-light border">
-                        <i class="bi bi-eye"></i>
+                        class="btn btn-sm btn-light border-0 rounded-3">
+                        <i class="bi bi-chevron-right text-primary"></i>
                     </a>
                 </td>
             </tr>

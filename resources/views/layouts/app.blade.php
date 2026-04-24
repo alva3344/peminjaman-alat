@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <title>@yield('title', 'Dashboard')</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -19,9 +18,10 @@
     @auth
     @include('layouts.navbar')
     @include('layouts.sidebar')
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
     @endauth
 
-    <main id="mainContent" class="main-content pt-5">
+    <main id="mainContent" class="main-content">
         <div class="container-fluid px-2 px-md-4 py-3">
             @yield('content')
         </div>
@@ -31,70 +31,38 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-    @if(session('success'))
     <script>
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil',
-        text: '{{ session("success") }}',
-        timer: 1800,
-        showConfirmButton: true
-    });
-    </script>
-    @endif
+    // Sidebar Toggle Logic
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const body = document.body;
 
-    @if(session('error'))
-    <script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Gagal',
-        text: '{{ session("error") }}',
-        timer: 1800,
-        showConfirmButton: true
-    });
-    </script>
-    @endif
-
-    <script>
-    function togglePassword() {
-        const input = document.getElementById('password');
-        const icon = document.getElementById('eyeIcon');
-
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('bi-eye');
-            icon.classList.add('bi-eye-slash');
+    function toggleSidebar() {
+        if (window.innerWidth < 992) {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+            body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
         } else {
-            input.type = 'password';
-            icon.classList.remove('bi-eye-slash');
-            icon.classList.add('bi-eye');
+            body.classList.toggle('sidebar-collapsed');
+            
+            // Close collapses if sidebar is collapsed
+            if (body.classList.contains('sidebar-collapsed')) {
+                document.querySelectorAll('#sidebar .collapse').forEach(el => {
+                    bootstrap.Collapse.getOrCreateInstance(el).hide();
+                });
+            }
         }
     }
 
-    function toggleSidebar() {
-        document.body.classList.toggle('sidebar-collapsed');
-    }
+    document.getElementById('toggleSidebar')?.addEventListener('click', toggleSidebar);
+    overlay?.addEventListener('click', toggleSidebar);
 
-    document.getElementById('toggleSidebar')?.addEventListener('click', function() {
-        const sidebar = document.getElementById('sidebar');
-        const main = document.getElementById('mainContent');
-        const body = document.body;
-
-        if (window.innerWidth < 768) {
-            sidebar.classList.toggle('show');
-        } else {
-            body.classList.toggle('sidebar-collapsed');
-            main.classList.toggle('main-collapsed');
-
-            if (body.classList.contains('sidebar-collapsed')) {
-                document.querySelectorAll('#sidebar .collapse').forEach(el => {
-                    el.classList.remove('show');
-                });
-
-                document.querySelectorAll('#sidebar [data-bs-toggle="collapse"]').forEach(el => {
-                    el.setAttribute('aria-expanded', 'false');
-                });
-            }
+    // Close sidebar on window resize if it's open on mobile
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 992) {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+            body.style.overflow = '';
         }
     });
 
@@ -135,6 +103,46 @@
 
         confirmAction('.btn-approve', 'Setujui Peminjaman?', 'Pastikan data sudah benar', '#28a745');
         confirmAction('.btn-reject', 'Tolak Peminjaman?', 'Tindakan ini tidak bisa dibatalkan', '#dc3545');
+
+        // Delete Confirmation
+        document.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'Hapus data?',
+                    text: 'Data yang dihapus tidak dapat dikembalikan!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Hapus!',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+        });
+
+        // Flash Message Handler
+        @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: "{{ session('success') }}",
+            timer: 3000,
+            showConfirmButton: false
+        });
+        @endif
+
+        @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: "{{ session('error') }}",
+        });
+        @endif
 
     });
     </script>

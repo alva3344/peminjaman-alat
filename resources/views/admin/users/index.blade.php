@@ -9,41 +9,39 @@
 </div>
 
 <div class="card mb-3">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-end gap-3">
-
-        <form onsubmit="return false;" class="d-flex flex-wrap gap-2 align-items-end">
-
-            <div>
-                <label class="form-label small">Cari</label>
-                <input type="text" id="search" name="search" class="form-control" placeholder="Nama / username / email"
-                    value="{{ request('search') }}">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-xl-9">
+                <form onsubmit="return false;" class="row g-2">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label small text-muted mb-1">Cari</label>
+                        <input type="text" id="search" name="search" class="form-control" placeholder="Nama / username / email"
+                            value="{{ request('search') }}">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small text-muted mb-1">Role</label>
+                        <select id="filterRole" name="role" class="form-select">
+                            <option value="">Semua</option>
+                            <option value="admin">Admin</option>
+                            <option value="peminjam">User</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small text-muted mb-1">Urutan</label>
+                        <select id="direction" name="direction" class="form-select">
+                            <option value="desc">Terbaru</option>
+                            <option value="asc">Terlama</option>
+                        </select>
+                    </div>
+                </form>
             </div>
-
-            <div>
-                <label class="form-label small">Role</label>
-                <select id="filterRole" name="role" class="form-select">
-                    <option value="">Semua</option>
-                    <option value="admin">Admin</option>
-                    <option value="petugas">Petugas</option>
-                    <option value="peminjam">Peminjam</option>
-                </select>
+            <div class="col-12 col-xl-3 d-flex align-items-end justify-content-xl-end">
+                <a href="{{ route('users.create') }}" class="btn btn-primary w-100 mt-2 mt-xl-0">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Tambah User
+                </a>
             </div>
-
-            <div>
-                <label class="form-label small">Urutan</label>
-                <select id="direction" name="direction" class="form-select">
-                    <option value="desc">Terbaru</option>
-                    <option value="asc">Terlama</option>
-                </select>
-            </div>
-
-        </form>
-
-        <a href="{{ route('users.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i>
-            Tambah Petugas
-        </a>
-
+        </div>
     </div>
 </div>
 

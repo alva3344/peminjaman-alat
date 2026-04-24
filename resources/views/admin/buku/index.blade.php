@@ -93,26 +93,6 @@ $(document).on('click', '.pagination a', function(e) {
     const page = new URL(this.href).searchParams.get('page');
     loadData(page);
 });
-
-$('.delete-form').submit(function(e) {
-
-    e.preventDefault();
-
-    Swal.fire({
-        title: 'Hapus buku?',
-        text: 'Data tidak dapat dikembalikan',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Hapus'
-    }).then((result) => {
-
-        if (result.isConfirmed) {
-            this.submit();
-        }
-
-    });
-
-});
 </script>
 @endpush
 @endsection

@@ -15,14 +15,28 @@ class ExpirePeminjaman extends Command
     {
         $today = Carbon::today();
 
-        $count = Peminjaman::where('status', 'menunggu')
+        $peminjamans = Peminjaman::where('status', 'menunggu')
             ->whereDate('tgl_pinjam', '<', $today)
-            ->update([
-                'status' => 'kadaluarsa',
-                'updated_at' => now(),
-            ]);
+            ->with('items')
+            ->get();
 
-        $this->info("{$count} peminjaman berhasil dikadaluarsakan.");
+        $count = 0;
+        foreach ($peminjamans as $peminjaman) {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($peminjaman) {
+                // Kembalikan stok untuk setiap item
+                foreach ($peminjaman->items as $item) {
+                    \App\Models\Buku::where('id', $item->id_buku)->increment('stok', $item->qty);
+                }
+
+                $peminjaman->update([
+                    'status' => 'kadaluarsa',
+                    'updated_at' => now(),
+                ]);
+            });
+            $count++;
+        }
+
+        $this->info("{$count} peminjaman berhasil dikadaluarsakan dan stok telah dikembalikan.");
 
         return Command::SUCCESS;
     }

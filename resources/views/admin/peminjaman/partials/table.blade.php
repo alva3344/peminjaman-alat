@@ -31,30 +31,30 @@
                     {{ ($peminjamans->currentPage() - 1) * $peminjamans->perPage() + $index + 1 }}
                 </td>
 
-                <td class="fw-semibold">{{ $p->kode_peminjaman }}</td>
+                <td class="fw-bold text-primary">{{ $p->kode_peminjaman }}</td>
 
-                <td>
+                <td class="fw-medium text-dark">
                     {{ $p->user->profilSiswa->dataSiswa->nama ?? $p->user->nama ?? '-' }}
                 </td>
 
-                <td class="text-muted">
-                    {{ $p->tgl_pinjam->format('d M Y') }}
+                <td>
+                    <div class="small fw-semibold text-dark">{{ $p->tgl_pinjam->format('d M Y') }}</div>
                 </td>
 
-                <td class="text-muted">
-                    {{ $p->tgl_kembali->format('d M Y') }}
+                <td>
+                    <div class="small fw-semibold text-dark">{{ $p->tgl_kembali->format('d M Y') }}</div>
                 </td>
 
                 <td>
                     <span
-                        class="badge bg-{{ $colors[$p->status] ?? 'secondary' }} bg-opacity-10 text-{{ $colors[$p->status] ?? 'secondary' }}">
-                        {{ ucfirst($p->status) }}
+                        class="badge bg-{{ $colors[$p->status] ?? 'secondary' }} bg-opacity-10 text-{{ $colors[$p->status] ?? 'secondary' }} rounded-pill px-3 py-2 fw-bold" style="font-size: 0.75rem;">
+                        <i class="bi bi-dot"></i> {{ ucfirst($p->status) }}
                     </span>
                 </td>
 
                 <td class="text-center">
-                    <a href="{{ route('admin.peminjaman.show',$p->id) }}" class="btn btn-sm btn-light border">
-                        <i class="bi bi-eye"></i>
+                    <a href="{{ route('admin.peminjaman.show',$p->id) }}" class="btn btn-sm btn-light border-0 rounded-3">
+                        <i class="bi bi-chevron-right text-primary"></i>
                     </a>
                 </td>
             </tr>

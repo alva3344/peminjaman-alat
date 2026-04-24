@@ -17,45 +17,61 @@
 <div class="row g-4">
 
     <div class="col-lg-4">
-        <div class="card">
-            <div class="card-body text-center">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden text-center">
+            <div class="bg-primary bg-opacity-10 p-4 mb-3">
+                <img src="{{ asset('storage/'.$buku->gambar) }}" 
+                     class="rounded-3 shadow-lg mb-3" 
+                     width="140" height="200" 
+                     style="object-fit: cover;">
+                <h5 class="fw-bold text-dark mb-0 text-truncate px-2">{{ $buku->judul }}</h5>
+            </div>
+            
+            <div class="card-body p-4 pt-0">
+                <p class="text-muted small mb-4">{{ $buku->penulis }}</p>
 
-                <img src="{{ asset('storage/'.$buku->gambar) }}" class="rounded mb-3 shadow-sm" width="100" height="130" style="object-fit: cover;">
-
-                <h6 class="fw-semibold mb-3">Detail Buku</h6>
-                <div class="text-muted small mb-3">{{ $buku->penulis }}</div>
-
-                <div class="text-muted small">
-                    Stok: {{ $buku->stok }} <br>
-                    Denda: Rp {{ number_format($buku->denda_per_hari,0,',','.') }}/hari
+                <div class="bg-light p-3 rounded-4 mb-2">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small text-muted">Stok Tersedia</span>
+                        <span class="small fw-bold text-dark">{{ $buku->stok }} Unit</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="small text-muted">Denda Harian</span>
+                        <span class="small fw-bold text-danger">Rp {{ number_format($buku->denda_per_hari,0,',','.') }}</span>
+                    </div>
                 </div>
-
             </div>
         </div>
     </div>
 
     <div class="col-lg-8">
-        <div class="card">
-            <div class="card-body">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="bg-primary bg-opacity-10 p-2 rounded-3">
+                        <i class="bi bi-calendar-check text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0 text-dark">Detail Peminjaman</h5>
+                </div>
 
                 <form id="formPeminjaman" method="POST" action="{{ route('peminjam.peminjaman.store') }}">
                     @csrf
                     <input type="hidden" name="id_buku" value="{{ $buku->id }}">
 
-                    <div class="row g-3">
+                    <div class="row g-4">
 
                         <div class="col-md-6">
-                            <label class="form-label">Tanggal Pinjam</label>
+                            <label class="form-label small fw-semibold text-muted">Tanggal Mulai Pinjam</label>
                             <input type="date" name="tgl_pinjam"
                                 class="form-control @error('tgl_pinjam') is-invalid @enderror"
-                                value="{{ old('tgl_pinjam') }}" min="{{ now()->toDateString() }}">
+                                value="{{ old('tgl_pinjam', now()->toDateString()) }}" min="{{ now()->toDateString() }}">
                             @error('tgl_pinjam')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Tanggal Kembali</label>
+                            <label class="form-label small fw-semibold text-muted">Tanggal Rencana Kembali</label>
                             <input type="date" name="tgl_kembali"
                                 class="form-control @error('tgl_kembali') is-invalid @enderror"
                                 value="{{ old('tgl_kembali') }}">
@@ -65,22 +81,25 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Jumlah</label>
-                            <input type="number" name="qty" class="form-control @error('qty') is-invalid @enderror"
-                                value="{{ old('qty',1) }}" min="1" max="{{ $buku->stok }}">
+                            <label class="form-label small fw-semibold text-muted">Jumlah Buku</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-collection"></i></span>
+                                <input type="number" name="qty" class="form-control @error('qty') is-invalid @enderror"
+                                    value="{{ old('qty',1) }}" min="1" max="{{ $buku->stok }}">
+                            </div>
                             @error('qty')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
 
                     </div>
 
-                    <div class="d-flex justify-content-end mt-4 gap-2">
-                        <a href="{{ route('peminjam.peminjaman.index') }}" class="btn btn-secondary">
+                    <div class="d-flex justify-content-end mt-5 gap-2 pt-3 border-top">
+                        <a href="{{ route('peminjam.peminjaman.index') }}" class="btn btn-light px-4 rounded-pill fw-semibold">
                             Batal
                         </a>
-                        <button id="btnPinjam" class="btn btn-primary">
-                            Ajukan
+                        <button id="btnPinjam" class="btn btn-primary px-5 rounded-pill fw-semibold shadow-sm">
+                            <i class="bi bi-send me-1"></i> Kirim Pengajuan
                         </button>
                     </div>
 

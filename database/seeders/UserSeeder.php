@@ -21,16 +21,7 @@ class UserSeeder extends Seeder
             'role' => 'admin',
         ]);
 
-        // 2. Create Petugas
-        User::create([
-            'nama' => 'Petugas Perpustakaan',
-            'username' => 'petugas',
-            'email' => 'petugas@gmail.com',
-            'password' => Hash::make('password'),
-            'role' => 'petugas',
-        ]);
-
-        // 3. Create Peminjam (User)
+        // 2. Create Peminjam (User)
         $user = User::create([
             'nama' => 'Siswa Perpustakaan',
             'username' => 'user',
